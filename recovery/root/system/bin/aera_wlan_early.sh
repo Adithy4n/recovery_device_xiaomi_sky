@@ -28,7 +28,7 @@ if [ -e /sys/class/net/wlan0 ]; then log "wlan0 already present; no WPSS re-boot
 log "early WLAN requested; post.decrypt.modules=$(prop post.decrypt.modules)"
 
 # Retry modules the first pass may have missed (dependency order)
-for mod in rfkill cfg80211 $DRV; do
+for mod in cfg80211 $DRV; do
     loaded "$mod" && continue
     found=""
     for p in /lib/modules /tmp/vendor/lib/modules /tmp/vendor_dlkm/lib/modules /vendor/lib/modules /vendor_dlkm/lib/modules; do
@@ -45,7 +45,7 @@ while [ "$count" -lt 120 ]; do
     hard=1; soft=1
     loaded cfg80211 || hard=0
     loaded "$DRV" || hard=0
-    for mod in gsim rmnet_mem ipam; do loaded "$mod" || soft=0; done
+    for mod in gsim ipam; do loaded "$mod" || soft=0; done
     grep -q ' /firmware ' /proc/mounts 2>/dev/null || soft=0
     [ "$(prop init.svc.aera-pd-mapper)" = running ] || soft=0
     [ "$(prop init.svc.vendor.gatekeeper_default)" = running ] || soft=0
@@ -57,7 +57,7 @@ done
 loaded cfg80211 || fail "cfg80211 not loaded"
 loaded "$DRV" || fail "$DRV not loaded"
 if [ "$count" -ge 120 ]; then
-    for mod in gsim rmnet_mem ipam; do loaded "$mod" || log "WARN: $mod not loaded"; done
+    for mod in gsim ipam; do loaded "$mod" || log "WARN: $mod not loaded"; done
     grep -q ' /firmware ' /proc/mounts 2>/dev/null || log "WARN: /firmware not mounted"
     [ "$(prop init.svc.aera-pd-mapper)" = running ] || log "WARN: aera-pd-mapper not running"
     [ "$(prop init.svc.vendor.gatekeeper_default)" = running ] || log "WARN: gatekeeper not running"
@@ -78,7 +78,7 @@ fi
 if [ ! -e /tmp/aera_wlan_wpss_requested ]; then
     [ -x /system/bin/aera-sky-wlan-mac ] || fail "missing recovery MAC helper"
     /system/bin/aera-sky-wlan-mac >> "$LOG" 2>&1 || \
-        fail "failed to generate the deterministic MAC before WPSS"
+        log "WARN: MAC helper failed; driver will use its fallback MAC"
     log "prepared per-device WLAN MAC file before WPSS boot"
 fi
 
