@@ -55,7 +55,7 @@ AERA_ENABLE_ALL_PARTITION_TOOLS := 1
 # automatically wipe /metadata after formatting /data
 AERA_WIPE_METADATA_AFTER_DATAFORMAT := 1
 
-# ofox maintainer
+# aera maintainer
 AERA_MAINTAINER := ADITHYAN
 
 # Timezone
